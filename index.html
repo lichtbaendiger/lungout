@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Lungout — Breakout in deinen Lungenflügeln</title>
 
 <meta name="description" content="Breakout in deinen Lungenflügeln: Die Steine sind zwei Lungenflügel mit Luftröhre, dein Schläger ist eine Filterzigarette, und jeder getroffene Stein löst sich in Rauch auf. Vier Züge, dann ist alles Qualm." />
@@ -37,9 +37,13 @@
       radial-gradient(1100px 620px at 50% -12%, #17222f 0%, #0c1117 52%, #05080b 100%);
     color:var(--ink);
     font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
-    display:flex;align-items:center;justify-content:center;padding:16px;
+    display:flex;align-items:center;justify-content:center;
+    padding:12px;min-height:100vh;min-height:100dvh;
+    overscroll-behavior:none;-webkit-text-size-adjust:100%;
   }
-  .shell{width:min(1040px,100%)}
+  /* Breite so gewählt, dass Bühne + Kopf + Fuß immer hochkant ins Viewport passen */
+  .shell{width:min(1040px,100%,calc((100vh - var(--chrome,112px)) * 1.3333));
+    width:min(1040px,100%,calc((100dvh - var(--chrome,112px)) * 1.3333))}
   .brand{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:0 0 10px;padding:0 2px}
   .brand h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.3em}
   .brand h1 span{color:var(--acc)}
@@ -49,29 +53,59 @@
   canvas{display:block;width:100%;height:auto;aspect-ratio:960/720;touch-action:none;cursor:none}
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,rgba(5,8,11,.72),rgba(5,8,11,.9));
-    backdrop-filter:blur(3px);padding:24px;text-align:center}
+    backdrop-filter:blur(3px);padding:clamp(10px,3.2vmin,24px);text-align:center;overflow:hidden}
   .overlay[hidden]{display:none}
-  .card{max-width:min(560px,100%)}
+  /* Karte: Text darf schrumpfen und notfalls scrollen — der Knopf bleibt stehen */
+  .card{max-width:min(560px,100%);max-height:100%;min-height:0;
+    display:flex;flex-direction:column}
+  .card h2{margin:0 0 6px;flex:none;font-size:clamp(19px,2.9vmin,30px);letter-spacing:.16em;font-weight:700}
+  .card h2 em{font-style:normal;color:var(--acc)}
+  .card .sub{margin:0 0 clamp(10px,2vmin,18px);flex:none;color:var(--dim);
+    font-size:clamp(11.5px,1.55vmin,14px);line-height:1.5}
+  .card .sub.scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:0 1 auto;min-height:0}
+  .card .sub-x{display:none}
+  .stats{display:flex;gap:22px;justify-content:center;margin:0 0 clamp(10px,2vmin,18px);flex:none;
+    font-size:clamp(10px,1.3vmin,12px);color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
+  .stats s{display:block;text-decoration:none;color:#fff;font-size:clamp(17px,2.4vmin,24px);letter-spacing:.04em;margin-top:4px}
+  .btn{appearance:none;border:0;border-radius:10px;padding:12px 26px;cursor:pointer;flex:none;
+    align-self:center;min-width:min(190px,80%);min-height:44px;touch-action:manipulation;
+    font:inherit;font-size:clamp(12.5px,1.5vmin,14px);font-weight:700;letter-spacing:.14em;color:#1a0d07;
+    background:linear-gradient(180deg,#ffb072,var(--acc));box-shadow:0 10px 24px rgba(255,131,72,.28)}
+  .btn:hover{filter:brightness(1.08)}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-top:10px;padding:0 4px;color:var(--dim);font-size:11.5px;letter-spacing:.08em}
+  .foot kbd{font-family:ui-monospace,Consolas,monospace;color:#c9d6e2;background:rgba(255,255,255,.06);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px}
   .hint{display:none;margin:0 0 8px;padding:0 2px;color:var(--acc);font-size:12.5px;letter-spacing:.08em}
+  .touchbtns{display:none;gap:8px}
+  .mini{appearance:none;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.05);
+    color:#c9d6e2;font:inherit;font-size:11px;font-weight:700;letter-spacing:.1em;
+    padding:9px 14px;min-height:40px;cursor:pointer;touch-action:manipulation}
+  .mini:active{background:rgba(255,255,255,.12)}
   @media (max-width:760px){
     .brand p{display:none}
     .hint{display:block}
     .foot{font-size:10.5px}
+    .card .sub-l{display:none}
+    .card .sub-x{display:block}
   }
-  .card h2{margin:0 0 6px;font-size:30px;letter-spacing:.16em;font-weight:700}
-  .card h2 em{font-style:normal;color:var(--acc)}
-  .card .sub{margin:0 0 18px;color:var(--dim);font-size:14px;line-height:1.55}
-  .btn{appearance:none;border:0;border-radius:10px;padding:12px 26px;cursor:pointer;
-    font:inherit;font-size:14px;font-weight:700;letter-spacing:.14em;color:#1a0d07;
-    background:linear-gradient(180deg,#ffb072,var(--acc));box-shadow:0 10px 24px rgba(255,131,72,.28)}
-  .btn:hover{filter:brightness(1.08)}
-  .stats{display:flex;gap:22px;justify-content:center;margin:0 0 18px;font-size:12px;color:var(--dim);
-    letter-spacing:.12em;text-transform:uppercase}
-  .stats s{display:block;text-decoration:none;color:#fff;font-size:24px;letter-spacing:.04em;margin-top:4px}
-  .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
-    margin-top:10px;padding:0 4px;color:var(--dim);font-size:11.5px;letter-spacing:.08em}
-  .foot kbd{font-family:ui-monospace,Consolas,monospace;color:#c9d6e2;background:rgba(255,255,255,.06);
-    border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  @media (max-height:640px){
+    :root{--chrome:80px}
+    body{padding:8px}
+    .brand{display:none}
+    .hint{display:none}
+    .foot{margin-top:6px;font-size:10px}
+    .card .sub-l{display:none}
+    .card .sub-x{display:block}
+  }
+  @media (hover:none){
+    .touchbtns{display:flex}
+  }
+  @media (hover:none) and (pointer:coarse){ .kbdhint{display:none} }
+  @media (hover:none) and (min-height:641px){
+    :root{--chrome:142px}          /* Drehhinweis braucht_extra Platz */
+    .hint{display:block}
+  }
 </style>
 </head>
 <body>
@@ -88,8 +122,9 @@
   </div>
 
   <div class="foot">
-    <span><kbd>Maus</kbd> / <kbd>&larr; &rarr;</kbd> Zigarette bewegen &nbsp;·&nbsp; <kbd>Leertaste</kbd> / <kbd>Klick</kbd> Abschuss</span>
-    <span><kbd>P</kbd> Pause &nbsp;·&nbsp; <kbd>R</kbd> Neustart &nbsp;·&nbsp; <kbd>M</kbd> Ton</span>
+    <span class="kbdhint"><kbd>Maus</kbd> / <kbd>&larr; &rarr;</kbd> Zigarette bewegen &nbsp;·&nbsp; <kbd>Leertaste</kbd> / <kbd>Klick</kbd> Abschuss</span>
+    <span class="kbdhint"><kbd>P</kbd> Pause &nbsp;·&nbsp; <kbd>R</kbd> Neustart &nbsp;·&nbsp; <kbd>M</kbd> Ton</span>
+    <span class="touchbtns"><button class="mini" id="b-pause" type="button">PAUSE</button><button class="mini" id="b-restart" type="button">NEUSTART</button></span>
   </div>
 </div>
 
@@ -233,6 +268,7 @@ function tone(freq, dur, gain, type) {
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const overlay = document.getElementById('overlay');
+const TOUCH = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
 const MAX_LEVEL = 3;
 
 const game = {
@@ -892,7 +928,7 @@ function drawBall() {
     ctx.globalAlpha = 0.5 + 0.3 * Math.sin(game.t * 5);
     ctx.fillStyle = '#e8f0f8'; ctx.font = '600 13px ui-monospace, Consolas, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('LEERTASTE / KLICK = ABSCHUSS', paddle.x, paddle.y - 52);
+    ctx.fillText(TOUCH ? 'TIPPEN = ABSCHUSS' : 'LEERTASTE / KLICK = ABSCHUSS', paddle.x, paddle.y - 52);
     ctx.restore(); ctx.textAlign = 'left';
   }
 }
@@ -998,9 +1034,10 @@ function showOverlay(kind) {
   let html = '';
   if (kind === 'menu') {
     html = '<div class="card"><h2>LUNG<em>OUT</em></h2>' +
-      '<p class="sub">Willkommen in deinen Lungenflügeln. Sie sind noch rosa, sie machen noch alles mit und sie fragen nicht nach.<br>' +
+      '<p class="sub sub-l scroll">Willkommen in deinen Lungenflügeln. Sie sind noch rosa, sie machen noch alles mit und sie fragen nicht nach.<br>' +
       'Zieh durch: ein Zug, ein Ball, ein Stein weniger. Schaffst du es, sie mit dem Rauchen kaputtzukriegen, schaffst du das in ein paar Minuten und vier Bällen — ' +
       'draußen brauchst du dafür dreißig Jahre und zwei Schachteln am Tag. Und ein „Nochmal“ gibt es dort nicht.</p>' +
+      '<p class="sub sub-x">Willkommen in deinen Lungenflügeln.<br>Vier Züge — dann ist alles Qualm.</p>' +
       '<button class="btn" id="start">ANZÜNDEN</button></div>';
   } else if (kind === 'clear') {
     html = '<div class="card"><h2>LUNGE <em>FREI</em></h2><p class="sub">Level ' + game.level + ' geräumt — weiter mit mehr Tempo und Schleim.</p>' +
@@ -1064,11 +1101,8 @@ window.addEventListener('keydown', function (e) {
     if (game.state === 'ready') launch();
     else if (game.state === 'menu' || game.state === 'over' || game.state === 'win' || game.state === 'clear') onButton();
   }
-  if (k === 'p') {
-    if (game.state === 'play' || game.state === 'ready') { game.state = 'pause'; }
-    else if (game.state === 'pause') { game.state = ball.stuck ? 'ready' : 'play'; }
-  }
-  if (k === 'r') { game.best = Math.max(game.best, game.score); startGame(true); }
+  if (k === 'p') togglePause();
+  if (k === 'r') doRestart();
   if (k === 'm') { muted = !muted; say(muted ? 'Ton aus' : 'Ton an', 0.8); }
 });
 window.addEventListener('keyup', function (e) {
@@ -1076,6 +1110,21 @@ window.addEventListener('keyup', function (e) {
   if (k === 'arrowleft' || k === 'a') paddle.keyL = false;
   if (k === 'arrowright' || k === 'd') paddle.keyR = false;
 });
+
+function togglePause() {
+  if (game.state === 'play' || game.state === 'ready') game.state = 'pause';
+  else if (game.state === 'pause') game.state = ball.stuck ? 'ready' : 'play';
+}
+function doRestart() {
+  game.best = Math.max(game.best, game.score);
+  startGame(true);
+  if (TOUCH) paddle.target = ball.x;   /* auf Touchgeräten nicht links unten parken */
+}
+/* Bildschirmtasten für Geräte ohne Tastatur */
+const bp = document.getElementById('b-pause');
+const br = document.getElementById('b-restart');
+if (bp) bp.addEventListener('click', togglePause);
+if (br) br.addEventListener('click', doRestart);
 
 /* ----------------------------------------------------------- Hauptloop */
 let last = performance.now();

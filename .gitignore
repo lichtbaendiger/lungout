@@ -2,3 +2,10 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Ausgabedateien der Prüfläufe (tools\layout-check.mjs, touch-check, smoke-check)
+_probe.html
+_frame_*.html
+_smoke.html
+_check_*.png
+_fin_*.png
